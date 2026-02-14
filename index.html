@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Las 6 Facetas de la Comprensión — Mapa Conceptual</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.28.1/cytoscape.min.js"></script>
+    <style>
+        :root {
+            --black: #1a1a1a;
+            --white: #FFFDF5;
+            --border: 3px solid var(--black);
+            --border-thick: 5px solid var(--black);
+            --shadow: 6px 6px 0px var(--black);
+            --shadow-lg: 10px 10px 0px var(--black);
+            --fac1: #FF6B6B;
+            --fac2: #FFA94D;
+            --fac3: #FFE066;
+            --fac4: #69DB7C;
+            --fac5: #74C0FC;
+            --fac6: #DA77F2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--white);
+            color: var(--black);
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* ══════════════════════════════════════
+           BACKGROUND ORNAMENTS
+           ══════════════════════════════════════ */
+        .bg-ornaments {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .ornament { position: absolute; border: var(--border); opacity: 0.12; }
+        .ornament.circle-1 { width: 300px; height: 300px; border-radius: 50%; border-width: 4px; top: -50px; right: -80px; border-color: var(--fac1); opacity: 0.15; }
+        .ornament.circle-2 { width: 180px; height: 180px; border-radius: 50%; bottom: 10%; left: -40px; border-color: var(--fac5); opacity: 0.18; }
+        .ornament.circle-3 { width: 100px; height: 100px; border-radius: 50%; background: var(--fac3); opacity: 0.08; top: 35%; right: 5%; }
+        .ornament.square-1 { width: 120px; height: 120px; top: 15%; left: 3%; transform: rotate(15deg); border-color: var(--fac6); opacity: 0.1; }
+        .ornament.square-2 { width: 80px; height: 80px; bottom: 20%; right: 8%; transform: rotate(-25deg); border-color: var(--fac4); border-width: 4px; opacity: 0.12; }
+        .ornament.square-3 { width: 200px; height: 200px; top: 60%; left: -60px; transform: rotate(45deg); border-color: var(--fac2); opacity: 0.07; }
+        .ornament.cross-1 { width: 60px; height: 60px; top: 8%; right: 20%; opacity: 0.2; border: none; }
+        .ornament.cross-1::before, .ornament.cross-1::after { content: ''; position: absolute; background: var(--fac1); }
+        .ornament.cross-1::before { width: 100%; height: 8px; top: 50%; transform: translateY(-50%); }
+        .ornament.cross-1::after { width: 8px; height: 100%; left: 50%; transform: translateX(-50%); }
+        .ornament.cross-2 { width: 40px; height: 40px; bottom: 35%; left: 12%; opacity: 0.2; border: none; }
+        .ornament.cross-2::before, .ornament.cross-2::after { content: ''; position: absolute; background: var(--fac4); }
+        .ornament.cross-2::before { width: 100%; height: 6px; top: 50%; transform: translateY(-50%); }
+        .ornament.cross-2::after { width: 6px; height: 100%; left: 50%; transform: translateX(-50%); }
+        .ornament.dots { border: none; width: 200px; height: 200px; top: 45%; right: -30px; opacity: 0.06; background-image: radial-gradient(var(--black) 2px, transparent 2px); background-size: 16px 16px; }
+        .ornament.dots-2 { border: none; width: 250px; height: 250px; top: 5%; left: 20%; opacity: 0.04; background-image: radial-gradient(var(--black) 1.5px, transparent 1.5px); background-size: 12px 12px; }
+        .ornament.line-h { border: none; width: 300px; height: 4px; background: var(--fac6); opacity: 0.08; top: 25%; left: 10%; transform: rotate(-3deg); }
+        .ornament.line-h-2 { border: none; width: 200px; height: 3px; background: var(--fac2); opacity: 0.1; bottom: 15%; right: 15%; transform: rotate(5deg); }
+        .ornament.zigzag { border: none; top: 70%; left: 5%; width: 150px; height: 40px; opacity: 0.1; background: linear-gradient(135deg, var(--fac5) 25%, transparent 25%) -10px 0, linear-gradient(225deg, var(--fac5) 25%, transparent 25%) -10px 0, linear-gradient(315deg, var(--fac5) 25%, transparent 25%), linear-gradient(45deg, var(--fac5) 25%, transparent 25%); background-size: 20px 20px; }
+        .ornament.triangle { border: none; width: 0; height: 0; border-left: 40px solid transparent; border-right: 40px solid transparent; border-bottom: 70px solid var(--fac1); opacity: 0.06; top: 50%; right: 15%; transform: rotate(20deg); }
+        .ornament.star { border: none; width: 30px; height: 30px; top: 12%; left: 45%; opacity: 0.15; }
+        .ornament.star::before { content: '✦'; font-size: 30px; color: var(--fac2); }
+        .ornament.star-2 { border: none; width: 20px; height: 20px; bottom: 25%; left: 35%; opacity: 0.15; }
+        .ornament.star-2::before { content: '✦'; font-size: 20px; color: var(--fac6); }
+        .ornament.star-3 { border: none; top: 80%; right: 30%; opacity: 0.12; }
+        .ornament.star-3::before { content: '✶'; font-size: 40px; color: var(--fac4); }
+        .ornament.wave { border: none; width: 300px; height: 60px; bottom: 5%; left: 25%; opacity: 0.05; background: repeating-linear-gradient(90deg, var(--fac3) 0px, var(--fac3) 10px, transparent 10px, transparent 20px); transform: skewX(-5deg); }
+
+        /* ══════════════════════════════════════
+           LAYOUT
+           ══════════════════════════════════════ */
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        /* ══════════════════════════════════════
+           HEADER
+           ══════════════════════════════════════ */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 30px;
+            background: var(--white);
+            border: var(--border-thick);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: fadeInUp 0.6s ease both;
+        }
+        header::before {
+            content: 'CAP. 4';
+            position: absolute;
+            top: -18px; left: 30px;
+            background: var(--fac3);
+            border: var(--border);
+            padding: 4px 16px;
+            font-family: 'Space Mono', monospace;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -12px; right: -12px;
+            width: 100%; height: 100%;
+            border: 3px dashed var(--black);
+            opacity: 0.15;
+            z-index: -1;
+        }
+        .header-badge {
+            display: inline-block;
+            background: var(--black);
+            color: var(--white);
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 6px 20px;
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.2rem, 5vw, 3.8rem);
+            line-height: 1.05;
+            letter-spacing: -2px;
+            margin-bottom: 16px;
+        }
+        h1 span.highlight {
+            background: var(--fac3);
+            padding: 0 8px;
+            display: inline;
+            box-decoration-break: clone;
+            -webkit-box-decoration-break: clone;
+        }
+        .subtitle {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1.05rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+            color: #555;
+        }
+        .meta-info {
+            margin-top: 20px;
+            font-family: 'Space Mono', monospace;
+            font-size: 11px;
+            color: #888;
+            letter-spacing: 1px;
+        }
+
+        /* ══════════════════════════════════════
+           TAB NAVIGATION
+           ══════════════════════════════════════ */
+        .tab-bar {
+            display: flex;
+            gap: 0;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.5s ease 0.1s both;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 16px 24px;
+            font-family: 'Syne', sans-serif;
+            font-weight: 800;
+            font-size: 1rem;
+            letter-spacing: -0.3px;
+            border: var(--border-thick);
+            background: var(--white);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+        .tab-btn:first-child { border-right: none; }
+        .tab-btn .tab-icon {
+            display: block;
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+        }
+        .tab-btn:hover { background: #f5f5f0; }
+        .tab-btn.active {
+            background: var(--black);
+            color: var(--white);
+            box-shadow: 4px 4px 0px var(--fac3);
+        }
+        .tab-btn .tab-badge {
+            position: absolute;
+            top: -10px; right: 14px;
+            background: var(--fac1);
+            color: var(--black);
+            font-family: 'Space Mono', monospace;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border: 2px solid var(--black);
+            letter-spacing: 1px;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* ══════════════════════════════════════
+           PANEL 1: CARDS
+           ══════════════════════════════════════ */
+        .core-node {
+            background: var(--black);
+            color: var(--white);
+            text-align: center;
+            padding: 30px 40px;
+            margin: 0 auto 50px;
+            max-width: 520px;
+            border: var(--border-thick);
+            box-shadow: 8px 8px 0px var(--fac3);
+            position: relative;
+        }
+        .core-node h2 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.8rem; letter-spacing: -1px; margin-bottom: 10px; }
+        .core-node p { font-size: 0.9rem; line-height: 1.5; opacity: 0.85; }
+        .core-node .arrow-down { position: absolute; bottom: -30px; left: 50%; transform: translateX(-50%); font-size: 28px; color: var(--black); }
+        .connector-label { text-align: center; margin: 10px 0 30px; font-family: 'Space Mono', monospace; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: #999; }
+
+        .facets-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px; margin-bottom: 50px; }
+        .facet-card { border: var(--border-thick); box-shadow: var(--shadow); background: var(--white); position: relative; transition: transform 0.2s ease, box-shadow 0.2s ease; overflow: hidden; }
+        .facet-card:hover { transform: translate(-3px, -3px); box-shadow: 12px 12px 0px var(--black); }
+        .facet-header { padding: 18px 22px; border-bottom: var(--border); display: flex; align-items: center; gap: 14px; }
+        .facet-number { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem; line-height: 1; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: var(--border); flex-shrink: 0; color: var(--white); }
+        .facet-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; letter-spacing: -0.5px; }
+        .facet-body { padding: 20px 22px; }
+        .facet-def { font-size: 0.92rem; line-height: 1.55; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 2px dashed #ddd; }
+        .facet-question { background: var(--black); color: var(--white); font-family: 'Space Mono', monospace; font-size: 0.78rem; padding: 10px 14px; margin-bottom: 14px; line-height: 1.5; }
+        .facet-question::before { content: '?  '; font-weight: 700; opacity: 0.5; }
+        .facet-detail { font-size: 0.85rem; line-height: 1.5; color: #555; }
+        .facet-tag { display: inline-block; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border: 2px solid var(--black); margin-top: 12px; margin-right: 6px; }
+
+        .facet-card[data-facet="1"] .facet-number { background: var(--fac1); }
+        .facet-card[data-facet="1"] .facet-header { background: #FFF0F0; }
+        .facet-card[data-facet="2"] .facet-number { background: var(--fac2); }
+        .facet-card[data-facet="2"] .facet-header { background: #FFF4E6; }
+        .facet-card[data-facet="3"] .facet-number { background: var(--fac3); color: var(--black); }
+        .facet-card[data-facet="3"] .facet-header { background: #FFFDE6; }
+        .facet-card[data-facet="4"] .facet-number { background: var(--fac4); }
+        .facet-card[data-facet="4"] .facet-header { background: #EBFBEE; }
+        .facet-card[data-facet="5"] .facet-number { background: var(--fac5); }
+        .facet-card[data-facet="5"] .facet-header { background: #E7F5FF; }
+        .facet-card[data-facet="6"] .facet-number { background: var(--fac6); }
+        .facet-card[data-facet="6"] .facet-header { background: #F8F0FC; }
+
+        .relationships { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 50px; }
+        .rel-card { border: var(--border); padding: 22px; background: var(--white); box-shadow: var(--shadow); position: relative; }
+        .rel-card::before { content: '↔'; position: absolute; top: -14px; left: 20px; background: var(--fac3); border: var(--border); width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+        .rel-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 8px; }
+        .rel-text { font-size: 0.85rem; line-height: 1.5; color: #555; }
+
+        .bottom-nodes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 10px; }
+        .bottom-node { border: var(--border-thick); padding: 24px; text-align: center; box-shadow: var(--shadow); }
+        .bottom-node.transferencia { background: var(--black); color: var(--white); box-shadow: 8px 8px 0px var(--fac5); }
+        .bottom-node.diseno { background: var(--fac3); box-shadow: 8px 8px 0px var(--black); }
+        .bottom-node h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.1rem; margin-bottom: 10px; letter-spacing: -0.5px; }
+        .bottom-node p { font-size: 0.88rem; line-height: 1.5; }
+        .bottom-node.diseno p { color: var(--black); }
+
+        /* ══════════════════════════════════════
+           PANEL 2: CYTOSCAPE MAP
+           ══════════════════════════════════════ */
+        .map-wrapper {
+            border: var(--border-thick);
+            box-shadow: var(--shadow-lg);
+            background: var(--white);
+            position: relative;
+            overflow: hidden;
+        }
+        .map-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            border-bottom: var(--border-thick);
+            background: var(--black);
+            color: var(--white);
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .map-toolbar-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.95rem; letter-spacing: -0.3px; }
+        .map-toolbar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+        .map-btn {
+            font-family: 'Space Mono', monospace;
+            font-size: 11px; font-weight: 700; letter-spacing: 1px;
+            padding: 6px 14px; border: 3px solid var(--white);
+            background: transparent; color: var(--white); cursor: pointer;
+            transition: all 0.12s ease;
+        }
+        .map-btn:hover { background: var(--white); color: var(--black); }
+        .map-btn.active-layout { background: var(--fac3); color: var(--black); border-color: var(--fac3); }
+
+        #cy {
+            width: 100%;
+            height: 700px;
+            background-color: var(--white);
+            background-image: radial-gradient(circle, rgba(26,26,26,0.04) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+
+        .detail-panel {
+            position: absolute;
+            top: 60px; right: 0;
+            width: 340px;
+            max-height: calc(100% - 60px);
+            overflow-y: auto;
+            background: var(--white);
+            border-left: var(--border-thick);
+            border-bottom: var(--border-thick);
+            box-shadow: -6px 6px 0px var(--black);
+            padding: 0;
+            transform: translateX(110%);
+            transition: transform 0.25s ease;
+            z-index: 10;
+        }
+        .detail-panel.visible { transform: translateX(0); }
+        .detail-header { padding: 18px 20px; border-bottom: var(--border); display: flex; align-items: center; justify-content: space-between; }
+        .detail-header h3 { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.15rem; letter-spacing: -0.5px; }
+        .detail-close { width: 32px; height: 32px; border: var(--border); background: var(--white); font-family: 'Space Mono', monospace; font-size: 16px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+        .detail-close:hover { background: var(--black); color: var(--white); }
+        .detail-body { padding: 20px; }
+        .detail-body .detail-def { font-size: 0.9rem; line-height: 1.55; margin-bottom: 14px; }
+        .detail-body .detail-q { background: var(--black); color: var(--white); font-family: 'Space Mono', monospace; font-size: 0.75rem; padding: 10px 14px; margin-bottom: 14px; line-height: 1.5; }
+        .detail-body .detail-extra { font-size: 0.84rem; line-height: 1.5; color: #555; }
+        .detail-body .detail-tags { margin-top: 14px; }
+        .detail-body .detail-tags span { display: inline-block; font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; padding: 3px 10px; border: 2px solid var(--black); margin-right: 6px; margin-bottom: 6px; }
+        .map-hint { text-align: center; padding: 10px; border-top: var(--border); font-family: 'Space Mono', monospace; font-size: 11px; color: #999; letter-spacing: 0.5px; background: #FAFAF5; }
+
+        /* ══════════════════════════════════════
+           FOOTER
+           ══════════════════════════════════════ */
+        footer {
+            margin-top: 60px; padding: 24px; border: var(--border);
+            background: #FAFAFA; font-family: 'Space Mono', monospace;
+            font-size: 11px; line-height: 1.7; color: #777;
+        }
+        footer strong { color: var(--black); }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        header { animation: fadeInUp 0.6s ease both; }
+
+        @media (max-width: 768px) {
+            .facets-grid { grid-template-columns: 1fr; }
+            .relationships { grid-template-columns: 1fr; }
+            .bottom-nodes { grid-template-columns: 1fr; }
+            h1 { font-size: 2rem; letter-spacing: -1px; }
+            #cy { height: 500px; }
+            .detail-panel { width: 280px; }
+            .tab-btn { font-size: 0.85rem; padding: 12px 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ═══ BACKGROUND ORNAMENTS ═══ -->
+    <div class="bg-ornaments">
+        <div class="ornament circle-1"></div>
+        <div class="ornament circle-2"></div>
+        <div class="ornament circle-3"></div>
+        <div class="ornament square-1"></div>
+        <div class="ornament square-2"></div>
+        <div class="ornament square-3"></div>
+        <div class="ornament cross-1"></div>
+        <div class="ornament cross-2"></div>
+        <div class="ornament dots"></div>
+        <div class="ornament dots-2"></div>
+        <div class="ornament line-h"></div>
+        <div class="ornament line-h-2"></div>
+        <div class="ornament zigzag"></div>
+        <div class="ornament triangle"></div>
+        <div class="ornament star"></div>
+        <div class="ornament star-2"></div>
+        <div class="ornament star-3"></div>
+        <div class="ornament wave"></div>
+    </div>
+
+    <div class="container">
+
+        <!-- ═══ HEADER ═══ -->
+        <header>
+            <div class="header-badge">Wiggins & McTighe · Understanding by Design</div>
+            <h1>Las <span class="highlight">6 Facetas</span> de la Comprensión</h1>
+            <p class="subtitle">La comprensión no es un logro único. Es multidimensional, se manifiesta de formas distintas, y cada faceta revela un aspecto diferente de lo que significa realmente entender algo.</p>
+            <p class="meta-info">Hesus Garcia Cobos · UPAEP · Maestría en Pedagogía · 2026</p>
+        </header>
+
+        <!-- ═══ TAB BAR ═══ -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="cards">
+                <span class="tab-icon">▦</span>
+                Fichas por faceta
+            </button>
+            <button class="tab-btn" data-tab="map">
+                <span class="tab-icon">◈</span>
+                Mapa conceptual
+                <span class="tab-badge">INTERACTIVO</span>
+            </button>
+        </div>
+
+        <!-- ═══════════════════════════════════
+             TAB 1: CARDS
+             ═══════════════════════════════════ -->
+        <div class="tab-panel active" id="panel-cards">
+            <div class="core-node">
+                <h2>COMPRENSIÓN</h2>
+                <p>No es un solo logro sino varios. Se manifiesta a través de diferentes tipos de evidencia y se revela cuando los estudiantes pueden transferir su aprendizaje de forma autónoma.</p>
+                <div class="arrow-down">▼</div>
+            </div>
+            <div class="connector-label">— se manifiesta a través de —</div>
+
+            <div class="facets-grid">
+                <div class="facet-card" data-facet="1">
+                    <div class="facet-header"><div class="facet-number">1</div><div class="facet-title">Explicación</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">Teorías e ilustraciones sofisticadas y adecuadas que brindan reportes informados y justificados de situaciones, acciones e ideas.</p>
+                        <div class="facet-question">¿Por qué es así? ¿Cómo funciona? ¿Qué implica?</div>
+                        <p class="facet-detail">Va más allá de los hechos: es inferencia con evidencia específica, lógica, conexiones e ilustraciones profundas. Simplemente repetir la teoría del libro no es evidencia de comprensión.</p>
+                        <span class="facet-tag">describir</span><span class="facet-tag">justificar</span><span class="facet-tag">predecir</span><span class="facet-tag">sintetizar</span>
+                    </div>
+                </div>
+                <div class="facet-card" data-facet="2">
+                    <div class="facet-header"><div class="facet-number">2</div><div class="facet-title">Interpretación</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">La acción de comentar, representar y dar traducciones que brinden significado. El objeto es el significado, no simplemente una explicación plausible.</p>
+                        <div class="facet-question">¿Qué significa? ¿Por qué importa? ¿Qué sentido tiene para mí?</div>
+                        <p class="facet-detail">Implica historias poderosas, no teorías abstractas. Las interpretaciones son "intransigentemente múltiples" (Bruner). La educación no puede ser aprender lo que alguien más dice que algo significa.</p>
+                        <span class="facet-tag">narrar</span><span class="facet-tag">traducir</span><span class="facet-tag">dar sentido</span>
+                    </div>
+                </div>
+                <div class="facet-card" data-facet="3">
+                    <div class="facet-header"><div class="facet-number">3</div><div class="facet-title">Aplicación</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">La capacidad de usar el conocimiento de forma efectiva en nuevas situaciones y en contextos diversos y realistas.</p>
+                        <div class="facet-question">¿Cómo y dónde puedo usar esto? ¿Cómo debo modificar mi acción para esta situación?</div>
+                        <p class="facet-detail">La comprensión verdadera se manifiesta a través de aplicaciones espontáneas (Piaget). Los problemas deben ser nuevos y cercanos al mundo real, no ejercicios repetidos del libro de texto.</p>
+                        <span class="facet-tag">usar</span><span class="facet-tag">adaptar</span><span class="facet-tag">transferir</span>
+                    </div>
+                </div>
+                <div class="facet-card" data-facet="4">
+                    <div class="facet-header"><div class="facet-number">4</div><div class="facet-title">Perspectiva</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">Puntos de vista críticos y reveladores. Ver desde una posición indiferente y desinteresada, reconociendo que toda respuesta implica un punto de vista.</p>
+                        <div class="facet-question">¿Desde qué punto de vista? ¿Qué se asume? ¿Qué está implícito? ¿Y eso qué?</div>
+                        <p class="facet-detail">Hacer explícitas las suposiciones tácitas. Darwin anotaba todo lo que se oponía a sus resultados. La perspectiva es separación fría y analítica. Un logro maduro.</p>
+                        <span class="facet-tag">cuestionar</span><span class="facet-tag">comparar</span><span class="facet-tag">distanciarse</span>
+                    </div>
+                </div>
+                <div class="facet-card" data-facet="5">
+                    <div class="facet-header"><div class="facet-number">5</div><div class="facet-title">Empatía</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">La habilidad de penetrar en los sentimientos y en la visión del mundo de otra persona. Es el intento disciplinado de sentir lo que otros sienten.</p>
+                        <div class="facet-question">¿Qué ven ellos que yo no? ¿Qué necesito experimentar para comprender?</div>
+                        <p class="facet-detail">Distinta de la perspectiva: la empatía es cálida y comprometida; la perspectiva es fría y analítica. Requiere aceptar con mente abierta ideas que pueden parecer extrañas o de difícil acceso.</p>
+                        <span class="facet-tag">ponerse en sus zapatos</span><span class="facet-tag">imaginar</span><span class="facet-tag">escuchar</span>
+                    </div>
+                </div>
+                <div class="facet-card" data-facet="6">
+                    <div class="facet-header"><div class="facet-number">6</div><div class="facet-title">Autoconocimiento</div></div>
+                    <div class="facet-body">
+                        <p class="facet-def">La inteligencia de conocer la propia ignorancia y cómo los patrones de pensamiento y acción moldean y perjudican la comprensión.</p>
+                        <div class="facet-question">¿Cuáles son mis puntos ciegos? ¿Qué soy propenso a malinterpretar?</div>
+                        <p class="facet-detail">Metacognición. Sócrates como "santo patrono" de la comprensión: sabía que era ignorante. El prejuicio no siempre es dañino — es inseparable de la comprensión humana (Gadamer).</p>
+                        <span class="facet-tag">metacognición</span><span class="facet-tag">autoevaluación</span><span class="facet-tag">reflexión</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relationships">
+                <div class="rel-card">
+                    <div class="rel-title">Explicación ↔ Interpretación</div>
+                    <p class="rel-text">Relacionadas pero diferentes. La explicación busca una teoría general y verificable; la interpretación busca significados contextuales y múltiples. Una teoría necesita ser cierta; una historia solo necesita verosimilitud.</p>
+                </div>
+                <div class="rel-card">
+                    <div class="rel-title">Perspectiva ↔ Empatía</div>
+                    <p class="rel-text">Comparten el interés por otros puntos de vista, pero operan de forma opuesta. La perspectiva es distancia crítica, separación fría. La empatía es compromiso afectivo, ponerse en los zapatos del otro.</p>
+                </div>
+            </div>
+
+            <div class="bottom-nodes">
+                <div class="bottom-node transferencia">
+                    <h3>TRANSFERENCIA</h3>
+                    <p>Las seis facetas son manifestaciones de la habilidad de transferencia. Se usan como criterios múltiples para juzgar un desempeño complejo.</p>
+                </div>
+                <div class="bottom-node diseno">
+                    <h3>IMPLICACIÓN PARA EL DISEÑO</h3>
+                    <p>Las comprensiones NO son hechos. Requieren evaluaciones de desempeño, no exámenes de memoria. El trabajo del estudiante es descubrir, no solo asimilar.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════
+             TAB 2: CONCEPT MAP
+             ═══════════════════════════════════ -->
+        <div class="tab-panel" id="panel-map">
+            <div class="map-wrapper">
+                <div class="map-toolbar">
+                    <span class="map-toolbar-title">◈ Mapa conceptual interactivo</span>
+                    <div class="map-toolbar-actions">
+                        <button class="map-btn active-layout" data-layout="cose">ORGÁNICO</button>
+                        <button class="map-btn" data-layout="circle">CIRCULAR</button>
+                        <button class="map-btn" data-layout="breadthfirst">JERÁRQUICO</button>
+                        <button class="map-btn" data-layout="concentric">CONCÉNTRICO</button>
+                        <button class="map-btn" id="btn-fit">CENTRAR</button>
+                    </div>
+                </div>
+                <div style="position:relative;">
+                    <div id="cy"></div>
+                    <div class="detail-panel" id="detail-panel">
+                        <div class="detail-header" id="detail-header-bar">
+                            <h3 id="detail-title">—</h3>
+                            <button class="detail-close" id="detail-close">✕</button>
+                        </div>
+                        <div class="detail-body">
+                            <p class="detail-def" id="detail-def"></p>
+                            <div class="detail-q" id="detail-q"></div>
+                            <p class="detail-extra" id="detail-extra"></p>
+                            <div class="detail-tags" id="detail-tags"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="map-hint">Clic en un nodo para ver detalles · Arrastra para mover · Scroll para zoom</div>
+            </div>
+        </div>
+
+        <!-- ═══ FOOTER ═══ -->
+        <footer>
+            <strong>Referencia:</strong> Wiggins, G. y McTighe, J. (2005). <em>Understanding by Design</em> (2a ed.). ASCD. Capítulo 4: Las seis facetas de la comprensión.
+            <br><strong>Elaboró:</strong> Hesus Garcia Cobos · Maestría en Pedagogía · UPAEP · Febrero 2026
+        </footer>
+    </div>
+
+<script>
+/* ══════════════════════════════════════
+   TAB SWITCHING
+   ══════════════════════════════════════ */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+let cyInitialized = false;
+let cy;
+
+tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+        tabBtns.forEach(b => b.classList.remove('active'));
+        tabPanels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+        if (btn.dataset.tab === 'map' && !cyInitialized) {
+            initCytoscape();
+            cyInitialized = true;
+        }
+        if (btn.dataset.tab === 'map' && cy) {
+            setTimeout(() => { cy.resize(); cy.fit(undefined, 40); }, 80);
+        }
+    });
+});
+
+/* ══════════════════════════════════════
+   NODE DETAIL DATA
+   ══════════════════════════════════════ */
+const facetData = {
+    f1: {
+        title: '1. Explicación', color: '#FF6B6B', textDark: false,
+        def: 'Teorías e ilustraciones sofisticadas y adecuadas que brindan reportes informados y justificados de situaciones, acciones e ideas.',
+        question: '¿Por qué es así? ¿Cómo funciona? ¿Qué implica?',
+        extra: 'Va más allá de los hechos: inferencia con evidencia específica, lógica, conexiones e ilustraciones profundas. Repetir la teoría del libro no es evidencia de comprensión.',
+        tags: ['describir', 'justificar', 'predecir', 'sintetizar']
+    },
+    f2: {
+        title: '2. Interpretación', color: '#FFA94D', textDark: true,
+        def: 'Comentar, representar y dar traducciones que brinden significado. El objeto es el significado, no simplemente una explicación plausible.',
+        question: '¿Qué significa? ¿Por qué importa? ¿Qué sentido tiene?',
+        extra: 'Implica historias poderosas, no teorías abstractas. Las interpretaciones son "intransigentemente múltiples" (Bruner).',
+        tags: ['narrar', 'traducir', 'dar sentido', 'historias']
+    },
+    f3: {
+        title: '3. Aplicación', color: '#FFE066', textDark: true,
+        def: 'La capacidad de usar el conocimiento de forma efectiva en nuevas situaciones y en contextos diversos y realistas.',
+        question: '¿Cómo y dónde puedo usar esto? ¿Cómo debo modificar mi acción?',
+        extra: 'La comprensión verdadera se manifiesta en aplicaciones espontáneas (Piaget). Los problemas deben ser nuevos. Requiere tacto — el conocimiento de la situación concreta.',
+        tags: ['usar', 'adaptar', 'transferir', 'mundo real']
+    },
+    f4: {
+        title: '4. Perspectiva', color: '#69DB7C', textDark: true,
+        def: 'Puntos de vista críticos y reveladores. Ver desde una posición desinteresada, reconociendo que toda respuesta implica un punto de vista.',
+        question: '¿Desde qué punto de vista? ¿Qué se asume? ¿Y eso qué?',
+        extra: 'Hacer explícitas las suposiciones tácitas. Darwin anotaba todo lo que se oponía a sus resultados. Es un logro maduro.',
+        tags: ['cuestionar', 'comparar', 'distanciarse', 'pensamiento crítico']
+    },
+    f5: {
+        title: '5. Empatía', color: '#74C0FC', textDark: true,
+        def: 'La habilidad de penetrar en los sentimientos y en la visión del mundo de otra persona.',
+        question: '¿Qué ven ellos que yo no? ¿Qué necesito experimentar?',
+        extra: 'Distinta de la perspectiva: la empatía es cálida y comprometida; la perspectiva es fría. Es el intento disciplinado de sentir lo que otros sienten.',
+        tags: ['ponerse en sus zapatos', 'imaginar', 'escuchar']
+    },
+    f6: {
+        title: '6. Autoconocimiento', color: '#DA77F2', textDark: false,
+        def: 'La inteligencia de conocer la propia ignorancia y cómo los patrones de pensamiento moldean la comprensión.',
+        question: '¿Cuáles son mis puntos ciegos? ¿Qué soy propenso a malinterpretar?',
+        extra: 'Metacognición. Sócrates sabía que era ignorante. El prejuicio es inseparable de la comprensión humana (Gadamer).',
+        tags: ['metacognición', 'autoevaluación', 'reflexión']
+    },
+    comp: {
+        title: 'Comprensión', color: '#1a1a1a', textDark: false,
+        def: 'No es un solo logro sino varios. Es multidimensional y se manifiesta a través de diferentes tipos de evidencia.',
+        question: '¿Qué significa comprender realmente?',
+        extra: 'La comprensión madura integra las seis facetas. Son manifestaciones de la habilidad de transferencia.',
+        tags: ['transferencia', 'multidimensional', 'desempeño']
+    },
+    trans: {
+        title: 'Transferencia', color: '#1a1a1a', textDark: false,
+        def: 'Las seis facetas son manifestaciones de la habilidad de transferencia.',
+        question: '¿Puede el estudiante usar lo aprendido de forma autónoma?',
+        extra: 'Se usan como criterios múltiples para juzgar un desempeño complejo, así como un buen ensayo debe ser persuasivo, organizado y claro.',
+        tags: ['autonomía', 'desempeño', 'criterios']
+    },
+    diseno: {
+        title: 'Diseño hacia atrás', color: '#FFE066', textDark: true,
+        def: 'Las comprensiones NO son hechos. Requieren evaluaciones de desempeño, no exámenes de memoria.',
+        question: '¿El diseño provoca la necesidad de comprender?',
+        extra: 'El buen diseño establece que otorgar sentido a ciertos hechos sea un problema a resolver, no una solución fácil.',
+        tags: ['backward design', 'preguntas esenciales', 'constructivismo']
+    }
+};
+
+/* ══════════════════════════════════════
+   CYTOSCAPE INITIALIZATION
+   ══════════════════════════════════════ */
+function initCytoscape() {
+    const BK = '#1a1a1a';
+    const WH = '#FFFDF5';
+
+    cy = cytoscape({
+        container: document.getElementById('cy'),
+        elements: [
+            // ── Core ──
+            { data: { id: 'comp', label: 'COMPRENSIÓN', type: 'core' } },
+            { data: { id: 'trans', label: 'TRANSFERENCIA', type: 'meta' } },
+            { data: { id: 'diseno', label: 'DISEÑO\nHACIA ATRÁS', type: 'meta2' } },
+
+            // ── 6 Facetas ──
+            { data: { id: 'f1', label: '1\nExplicación', type: 'facet', color: '#FF6B6B' } },
+            { data: { id: 'f2', label: '2\nInterpretación', type: 'facet', color: '#FFA94D' } },
+            { data: { id: 'f3', label: '3\nAplicación', type: 'facet', color: '#FFE066' } },
+            { data: { id: 'f4', label: '4\nPerspectiva', type: 'facet', color: '#69DB7C' } },
+            { data: { id: 'f5', label: '5\nEmpatía', type: 'facet', color: '#74C0FC' } },
+            { data: { id: 'f6', label: '6\nAutoconocimiento', type: 'facet', color: '#DA77F2' } },
+
+            // ── Preguntas clave ──
+            { data: { id: 'q1', label: '¿Por qué?\n¿Cómo funciona?', type: 'detail', pcolor: '#FF6B6B' } },
+            { data: { id: 'q2', label: '¿Qué significa?\n¿Qué sentido tiene?', type: 'detail', pcolor: '#FFA94D' } },
+            { data: { id: 'q3', label: '¿Cómo y dónde\npuedo usar esto?', type: 'detail', pcolor: '#FFE066' } },
+            { data: { id: 'q4', label: '¿Desde qué\npunto de vista?', type: 'detail', pcolor: '#69DB7C' } },
+            { data: { id: 'q5', label: '¿Qué ven ellos\nque yo no?', type: 'detail', pcolor: '#74C0FC' } },
+            { data: { id: 'q6', label: '¿Cuáles son mis\npuntos ciegos?', type: 'detail', pcolor: '#DA77F2' } },
+
+            // ── Conceptos clave ──
+            { data: { id: 'k1', label: 'Inferencia con\nevidencia y lógica', type: 'key', pcolor: '#FF6B6B' } },
+            { data: { id: 'k2', label: 'Historias poderosas\nmúltiples significados', type: 'key', pcolor: '#FFA94D' } },
+            { data: { id: 'k3', label: 'Aplicaciones\nespontáneas (Piaget)', type: 'key', pcolor: '#FFE066' } },
+            { data: { id: 'k4', label: 'Suposiciones\ntácitas explícitas', type: 'key', pcolor: '#69DB7C' } },
+            { data: { id: 'k5', label: 'Cálida, comprometida\n≠ distancia crítica', type: 'key', pcolor: '#74C0FC' } },
+            { data: { id: 'k6', label: 'Metacognición\nSócrates · Gadamer', type: 'key', pcolor: '#DA77F2' } },
+
+            // ── Evaluación ──
+            { data: { id: 'ev1', label: 'Evaluar: ensayos\ndemostraciones', type: 'eval', pcolor: '#FF6B6B' } },
+            { data: { id: 'ev2', label: 'Evaluar: analogías\nnarrativas', type: 'eval', pcolor: '#FFA94D' } },
+            { data: { id: 'ev3', label: 'Evaluar: proyectos\nproblemas reales', type: 'eval', pcolor: '#FFE066' } },
+            { data: { id: 'ev4', label: 'Evaluar: debates\nanálisis crítico', type: 'eval', pcolor: '#69DB7C' } },
+            { data: { id: 'ev5', label: 'Evaluar: simulaciones\nrole-playing', type: 'eval', pcolor: '#74C0FC' } },
+            { data: { id: 'ev6', label: 'Evaluar: diarios\nreflexivos', type: 'eval', pcolor: '#DA77F2' } },
+
+            // ── Aristas: core → facetas ──
+            { data: { source: 'comp', target: 'f1', label: 'se manifiesta' } },
+            { data: { source: 'comp', target: 'f2', label: 'se manifiesta' } },
+            { data: { source: 'comp', target: 'f3', label: 'se manifiesta' } },
+            { data: { source: 'comp', target: 'f4', label: 'se manifiesta' } },
+            { data: { source: 'comp', target: 'f5', label: 'se manifiesta' } },
+            { data: { source: 'comp', target: 'f6', label: 'se manifiesta' } },
+
+            // ── Aristas: facetas → preguntas ──
+            { data: { source: 'f1', target: 'q1', type: 'child' } },
+            { data: { source: 'f2', target: 'q2', type: 'child' } },
+            { data: { source: 'f3', target: 'q3', type: 'child' } },
+            { data: { source: 'f4', target: 'q4', type: 'child' } },
+            { data: { source: 'f5', target: 'q5', type: 'child' } },
+            { data: { source: 'f6', target: 'q6', type: 'child' } },
+
+            // ── Aristas: facetas → conceptos ──
+            { data: { source: 'f1', target: 'k1', type: 'child' } },
+            { data: { source: 'f2', target: 'k2', type: 'child' } },
+            { data: { source: 'f3', target: 'k3', type: 'child' } },
+            { data: { source: 'f4', target: 'k4', type: 'child' } },
+            { data: { source: 'f5', target: 'k5', type: 'child' } },
+            { data: { source: 'f6', target: 'k6', type: 'child' } },
+
+            // ── Aristas: facetas → evaluación ──
+            { data: { source: 'f1', target: 'ev1', type: 'child' } },
+            { data: { source: 'f2', target: 'ev2', type: 'child' } },
+            { data: { source: 'f3', target: 'ev3', type: 'child' } },
+            { data: { source: 'f4', target: 'ev4', type: 'child' } },
+            { data: { source: 'f5', target: 'ev5', type: 'child' } },
+            { data: { source: 'f6', target: 'ev6', type: 'child' } },
+
+            // ── Aristas: meta ──
+            { data: { source: 'comp', target: 'trans', label: 'implica' } },
+            { data: { source: 'trans', target: 'diseno', label: 'requiere' } },
+
+            // ── Aristas inter-faceta (dashed) ──
+            { data: { source: 'f1', target: 'f2', label: 'relacionadas\npero diferentes', type: 'dashed' } },
+            { data: { source: 'f4', target: 'f5', label: 'comparten interés\npor otros puntos de vista', type: 'dashed' } },
+        ],
+
+        style: [
+            // ── CORE ──
+            {
+                selector: 'node[type="core"]',
+                style: {
+                    'background-color': BK, 'color': '#fff', 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Syne, sans-serif', 'font-weight': '800', 'font-size': '18px',
+                    'width': 210, 'height': 85, 'shape': 'round-rectangle',
+                    'border-width': 5, 'border-color': BK,
+                    'text-wrap': 'wrap', 'text-max-width': '190px',
+                    'shadow-blur': 0, 'shadow-offset-x': 8, 'shadow-offset-y': 8,
+                    'shadow-color': '#FFE066', 'shadow-opacity': 1,
+                }
+            },
+            // ── META ──
+            {
+                selector: 'node[type="meta"]',
+                style: {
+                    'background-color': BK, 'color': '#fff', 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Syne, sans-serif', 'font-weight': '800', 'font-size': '13px',
+                    'width': 165, 'height': 60, 'shape': 'round-rectangle',
+                    'border-width': 4, 'border-color': BK,
+                    'text-wrap': 'wrap', 'text-max-width': '145px',
+                    'shadow-blur': 0, 'shadow-offset-x': 5, 'shadow-offset-y': 5,
+                    'shadow-color': '#74C0FC', 'shadow-opacity': 1,
+                }
+            },
+            {
+                selector: 'node[type="meta2"]',
+                style: {
+                    'background-color': '#FFE066', 'color': BK, 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Syne, sans-serif', 'font-weight': '800', 'font-size': '12px',
+                    'width': 165, 'height': 60, 'shape': 'round-rectangle',
+                    'border-width': 4, 'border-color': BK,
+                    'text-wrap': 'wrap', 'text-max-width': '145px',
+                    'shadow-blur': 0, 'shadow-offset-x': 5, 'shadow-offset-y': 5,
+                    'shadow-color': BK, 'shadow-opacity': 1,
+                }
+            },
+            // ── FACETAS ──
+            {
+                selector: 'node[type="facet"]',
+                style: {
+                    'background-color': 'data(color)', 'color': BK, 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Syne, sans-serif', 'font-weight': '800', 'font-size': '14px',
+                    'width': 155, 'height': 72, 'shape': 'round-rectangle',
+                    'border-width': 4, 'border-color': BK,
+                    'text-wrap': 'wrap', 'text-max-width': '135px',
+                    'shadow-blur': 0, 'shadow-offset-x': 5, 'shadow-offset-y': 5,
+                    'shadow-color': BK, 'shadow-opacity': 1,
+                }
+            },
+            { selector: 'node[id="f1"]', style: { 'color': '#fff' } },
+            { selector: 'node[id="f6"]', style: { 'color': '#fff' } },
+            // ── DETAIL (preguntas) ──
+            {
+                selector: 'node[type="detail"]',
+                style: {
+                    'background-color': BK, 'color': '#fff', 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Space Mono, monospace', 'font-size': '10px',
+                    'width': 135, 'height': 52, 'shape': 'round-rectangle',
+                    'border-width': 3, 'border-color': 'data(pcolor)',
+                    'text-wrap': 'wrap', 'text-max-width': '120px',
+                }
+            },
+            // ── KEY (conceptos) ──
+            {
+                selector: 'node[type="key"]',
+                style: {
+                    'background-color': WH, 'color': BK, 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'DM Sans, sans-serif', 'font-size': '10px',
+                    'width': 135, 'height': 52, 'shape': 'round-rectangle',
+                    'border-width': 3, 'border-color': 'data(pcolor)',
+                    'text-wrap': 'wrap', 'text-max-width': '120px',
+                }
+            },
+            // ── EVAL ──
+            {
+                selector: 'node[type="eval"]',
+                style: {
+                    'background-color': 'data(pcolor)', 'color': BK, 'label': 'data(label)',
+                    'text-valign': 'center', 'text-halign': 'center',
+                    'font-family': 'Space Mono, monospace', 'font-size': '9px',
+                    'width': 120, 'height': 45, 'shape': 'round-rectangle',
+                    'border-width': 2, 'border-color': BK,
+                    'text-wrap': 'wrap', 'text-max-width': '108px',
+                    'opacity': 0.85,
+                }
+            },
+            { selector: 'node[id="ev1"]', style: { 'color': '#fff' } },
+            { selector: 'node[id="ev6"]', style: { 'color': '#fff' } },
+            // ── DEFAULT EDGES ──
+            {
+                selector: 'edge',
+                style: {
+                    'width': 3, 'line-color': BK,
+                    'target-arrow-color': BK, 'target-arrow-shape': 'triangle',
+                    'arrow-scale': 1.2, 'curve-style': 'bezier',
+                    'label': 'data(label)',
+                    'font-family': 'Space Mono, monospace', 'font-size': '9px',
+                    'text-rotation': 'autorotate', 'text-margin-y': -10,
+                    'color': '#888', 'text-wrap': 'wrap', 'text-max-width': '100px',
+                }
+            },
+            // ── CHILD EDGES (thinner) ──
+            {
+                selector: 'edge[type="child"]',
+                style: {
+                    'width': 2, 'line-color': '#ccc',
+                    'target-arrow-color': '#bbb', 'target-arrow-shape': 'vee',
+                    'arrow-scale': 0.8,
+                }
+            },
+            // ── DASHED INTER-FACET ──
+            {
+                selector: 'edge[type="dashed"]',
+                style: {
+                    'line-style': 'dashed', 'line-dash-pattern': [8, 6],
+                    'width': 2.5, 'line-color': '#999',
+                    'target-arrow-shape': 'none', 'source-arrow-shape': 'none',
+                    'font-size': '8px', 'color': '#aaa',
+                }
+            },
+            // ── HOVER ──
+            { selector: 'node:active, node:grabbed', style: { 'overlay-color': '#FFE066', 'overlay-opacity': 0.15 } },
+        ],
+
+        layout: {
+            name: 'cose',
+            animate: true,
+            animationDuration: 900,
+            nodeRepulsion: function() { return 14000; },
+            idealEdgeLength: function() { return 130; },
+            gravity: 0.35,
+            padding: 50,
+            randomize: true,
+        },
+
+        wheelSensitivity: 0.3,
+        minZoom: 0.25,
+        maxZoom: 3,
+    });
+
+    /* ── Node tap → detail panel ── */
+    const panel = document.getElementById('detail-panel');
+
+    cy.on('tap', 'node', function(e) {
+        const id = e.target.id();
+        const data = facetData[id];
+        if (!data) return;
+
+        document.getElementById('detail-title').textContent = data.title;
+        document.getElementById('detail-def').textContent = data.def;
+        document.getElementById('detail-q').textContent = data.question;
+        document.getElementById('detail-extra').textContent = data.extra;
+
+        const tagsEl = document.getElementById('detail-tags');
+        tagsEl.innerHTML = data.tags.map(t => '<span>' + t + '</span>').join('');
+
+        const headerEl = document.getElementById('detail-header-bar');
+        headerEl.style.background = data.color;
+        const h3 = headerEl.querySelector('h3');
+        h3.style.color = data.textDark ? '#1a1a1a' : '#fff';
+
+        panel.classList.add('visible');
+    });
+
+    cy.on('tap', function(e) {
+        if (e.target === cy) panel.classList.remove('visible');
+    });
+
+    document.getElementById('detail-close').addEventListener('click', () => {
+        panel.classList.remove('visible');
+    });
+
+    /* ── Layout buttons ── */
+    document.querySelectorAll('.map-btn[data-layout]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.map-btn[data-layout]').forEach(b => b.classList.remove('active-layout'));
+            btn.classList.add('active-layout');
+            const name = btn.dataset.layout;
+            const opts = { name, animate: true, animationDuration: 700, padding: 50 };
+
+            if (name === 'cose') {
+                opts.nodeRepulsion = function() { return 14000; };
+                opts.idealEdgeLength = function() { return 130; };
+                opts.gravity = 0.35;
+                opts.randomize = false;
+            }
+            if (name === 'breadthfirst') {
+                opts.directed = true;
+                opts.roots = '#comp';
+                opts.spacingFactor = 0.85;
+            }
+            if (name === 'concentric') {
+                opts.concentric = function(node) {
+                    if (node.id() === 'comp') return 10;
+                    if (node.data('type') === 'facet') return 7;
+                    if (node.data('type') === 'meta') return 5;
+                    if (node.data('type') === 'meta2') return 3;
+                    return 1;
+                };
+                opts.levelWidth = function() { return 2; };
+            }
+            cy.layout(opts).run();
+        });
+    });
+
+    document.getElementById('btn-fit').addEventListener('click', () => {
+        cy.animate({ fit: { eles: cy.elements(), padding: 40 } }, { duration: 400 });
+    });
+}
+</script>
+
+</body>
+</html>
